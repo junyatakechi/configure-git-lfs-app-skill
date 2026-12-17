@@ -8,7 +8,7 @@
 
 ### 0. 判断全体
 
-それぞれの置き方の書き方と、動く条件は、この判断では答えない（→ `git-lfs-jayt-core-logic-skill` の `credentials.md`）。
+それぞれの置き方の書き方と、動く条件は、この判断では答えない（→ `git-lfs-cloudflare-jayt-core-logic-skill` の `credentials.md`）。
 
 ### 1. 新しく作るなら、キーIDだけを `.lfsconfig` に書き、鍵は1人ずつ渡す
 

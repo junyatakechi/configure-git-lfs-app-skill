@@ -1,4 +1,4 @@
-# configure-git-lfs-app-skill
+# configure-git-lfs-cloudflare-app-skill
 
 バイナリアセットを含むリポジトリに、Git LFS の管理を組み込むアプリケーションスキル。
 GitHub LFS の無料枠を超えるリポジトリでは、実体の置き場を Cloudflare R2＋自前のプロキシに替えて、費用を数分の1以下に抑える。対象の選び方から、メンバー向けの説明まで行う。Unity に限らず使える。
@@ -16,7 +16,7 @@ GitHub LFS の無料枠を超えるリポジトリでは、実体の置き場を
 プロジェクトのフォルダで、Claude Code では `.claude/skills/` に、Codex では `.agents/skills/` にクローンする。
 
 ```bash
-git clone https://github.com/junyatakechi/configure-git-lfs-app-skill.git .claude/skills/configure-git-lfs-app-skill
+git clone https://github.com/junyatakechi/configure-git-lfs-cloudflare-app-skill.git .claude/skills/configure-git-lfs-cloudflare-app-skill
 ```
 
 ## セットアップ
@@ -36,5 +36,5 @@ git clone https://github.com/junyatakechi/configure-git-lfs-app-skill.git .claud
 スキル名だけを指定して呼ぶ。指名しないと、このスキルは読み込まれない。Codex では、例の `/` を `$` に替えて指名する。
 
 ```
-/configure-git-lfs-app-skill
+/configure-git-lfs-cloudflare-app-skill
 ```

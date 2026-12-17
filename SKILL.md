@@ -1,13 +1,13 @@
 ---
-name: configure-git-lfs-app-skill
+name: configure-git-lfs-cloudflare-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.1.1"
+  skill-version: "0.1.2"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
-    github:junyatakechi/git-lfs-jayt-core-logic-skill@^0.1.0
+    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.1.1
 ---
 
 # 目的
@@ -77,7 +77,7 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 # 中核判断の委任表
 
-### `git-lfs-jayt-core-logic-skill`
+### `git-lfs-cloudflare-jayt-core-logic-skill`
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|

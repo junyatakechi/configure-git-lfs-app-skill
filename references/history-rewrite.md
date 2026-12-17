@@ -8,7 +8,7 @@
 
 ### 0. 判断全体
 
-それぞれの方法の手順と影響は、この判断では答えない（→ `git-lfs-jayt-core-logic-skill` の `migration.md`）。
+それぞれの方法の手順と影響は、この判断では答えない（→ `git-lfs-cloudflare-jayt-core-logic-skill` の `migration.md`）。
 
 ### 1. 何も言われなければ、これからのcommitだけを変える
 
