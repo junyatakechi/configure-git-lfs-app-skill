@@ -2,13 +2,12 @@
 name: configure-git-lfs-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.1.0"
+  skill-version: "0.1.1"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
-    github:junyatakechi/git-lfs-jayt-core-logic-skill@^0.1.0,
-    github:junyatakechi/agent-operation-jayt-core-logic-skill@^2.93.0
+    github:junyatakechi/git-lfs-jayt-core-logic-skill@^0.1.0
 ---
 
 # 目的
@@ -22,8 +21,7 @@ metadata:
 ### 1-1. 今の状態を調べる
 
 1. 対象のリポジトリのパスを確かめる。指示が無ければ、チャットで聞く。手元に未commitの変更が残っていたら、先にcommitするか退避するかを、指示者に聞く。
-2. スクリプトの起動のしかたは、`J5`に聞く。
-3. 次を、対象のリポジトリに流す。`<上限>` は、`J6`の【LFSの外に置いてよい上限】の値。どちらも読むだけで、鍵の値は出さない。
+2. 次を、対象のリポジトリに流す。`<上限>` は、`J6`の【LFSの外に置いてよい上限】の値。どちらも読むだけで、鍵の値は出さない。
 
 ```bash
 uv run <skill-dir>/scripts/scan_assets.py <リポジトリ> --limit-mib <上限>
@@ -93,19 +91,13 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 | J12 | 実体の控えをどう取り、容量をどう減らすか | `storage-cleanup.md` | 指示者に伝える控えの取り方 |
 | J13 | 費用と上限を、何で見積もるか | `server-limits.md` | 置き場ごとの、月の費用と1ファイルの上限 |
 
-### `agent-operation-jayt-core-logic-skill`
-
-| ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
-|---|---|---|---|
-| J4 | 対象のリポジトリへのcommitとpushを、AIエージェントがどこまで行うか | `git-github.md` | 行うことと、指示者に確かめること |
-| J5 | Pythonスクリプトを、どう起動するか | `python-launch.md` | 起動のしかた |
-
 # まだ切り出していない判断の表
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
 | J2 | ストレージの鍵を、`.lfsconfig` に入れてgitで配るか、キーIDだけを入れて1人ずつ渡すか | [key-placement.md](references/key-placement.md) | 置き方と、指示者に伝えること |
 | J3 | すでにcommitしたバイナリをLFSへ移すとき、過去の履歴まで書き換えるか、これからのcommitだけを変えるか | [history-rewrite.md](references/history-rewrite.md) | 方法と、指示者に聞くこと |
+| J4 | 対象のリポジトリへのcommitとpushを、AIエージェントがどこまで行うか | [commit-push.md](references/commit-push.md) | 行うことと、指示者に確かめること |
 
 # 一般的な業務知識の参照表
 
