@@ -2,12 +2,12 @@
 name: configure-git-lfs-cloudflare-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.2.2"
+  skill-version: "0.3.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
-    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.3.0
+    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.4.0
 ---
 
 # 目的
@@ -40,10 +40,10 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ## 2. ストレージと帯域のコストを抑えたい
 
-### 2-1. サーバーを決める
+### 2-1. 始めてよいかと、費用を確かめる
 
-1. 今の大きさ・人数・毎月の変更の量を、`scan_assets.py` の出力とgitの履歴から見積もり、費用と上限を`J13`に聞く。単価は、その場で公式のページから取る。
-2. 見積もりを材料に、`J1`に聞く。GitHub LFS になったら、2-2と3-1を飛ばす。
+1. 今使っているLFSサーバーを `check_setup.py` の出力から、人数をgitの履歴から読み取り、`J1`に聞く。`.lfsconfig` が無いのにLFSの対象のファイルがあれば、GitHub LFS で動いているとみなす。
+2. 今の大きさ・人数・毎月の変更の量を、`scan_assets.py` の出力とgitの履歴から見積もり、費用と上限を`J13`に聞く。単価は、その場で公式のページから取る。
 
 ### 2-2. サーバーを用意する
 
@@ -74,7 +74,7 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ## 5. 結果を伝える
 
-1. チャットへ、LFSに入れたもの（拡張子と大きさ）・選んだサーバーと見積もった費用・鍵の置き方・変えたファイルを返す。確かめたことと、確かめていないことを分ける。
+1. チャットへ、LFSに入れたもの（拡張子と大きさ）・見積もった費用・鍵の置き方・変えたファイルを返す。確かめたことと、確かめていないことを分ける。
 2. 指示者に残っている作業（鍵をメンバーへ渡す・メンバーにcloneし直してもらう）があれば、添える。控えの取り方は、`J12`に聞く。
 
 # 中核判断の委任表
@@ -83,7 +83,7 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
-| J1 | LFSの実体を、どのサーバーに置くか | `server-choice.md` | 置き場・当てはまった条件・両方の月の費用と差 |
+| J1 | R2＋自前のプロキシで構築を始めてよいか、すでに動いているサーバーをどう扱うか | `server-choice.md` | 始めてよいか・当てはまった条件・指示者に伝えること |
 | J2 | リポジトリの公開範囲でLFSを組み込んでよいか、ストレージの鍵をどこに置くか | `key-placement.md` | 進めてよいか・置き方・指示者に伝えること |
 | J6 | どのファイルをLFSに入れ、どれを残し、どれを外すか | `lfs-target.md` | 拡張子か置き場所ごとの、入れる・残す・外す |
 | J7 | 決めた対象を、`.gitattributes` にどう書くか | `gitattributes.md` | 書く行と、その順 |
@@ -92,7 +92,7 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 | J10 | すでにある実体を、どう移すか | `migration.md` | 実行する順のコマンドと、気をつけること |
 | J11 | 動いていることをどう確かめ、失敗したら何を疑うか | `verification.md` | 確かめることと、症状ごとの原因の候補 |
 | J12 | 実体の控えをどう取り、容量をどう減らすか | `storage-cleanup.md` | 指示者に伝える控えの取り方 |
-| J13 | 費用と上限を、何で見積もるか | `server-limits.md` | 置き場ごとの、月の費用と1ファイルの上限 |
+| J13 | 費用と上限を、何で見積もるか | `server-limits.md` | 月の費用と、1ファイルの上限に収まるか |
 
 # まだ切り出していない判断の表
 
