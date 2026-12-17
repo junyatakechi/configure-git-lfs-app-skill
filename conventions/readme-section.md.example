@@ -10,14 +10,13 @@
    git lfs install
    ```
 
-2. 管理者から、ストレージの鍵を受け取ります。<!-- 鍵を .lfsconfig に入れたリポジトリと、GitHub LFS では、この行と次の「鍵を聞かれます」を消す -->
-3. cloneします。途中で `Password for 'https://…'` と鍵を聞かれます。受け取った鍵を入れると、次からは聞かれません。
+2. cloneします。素材も一緒に取れます。<!-- .lfsconfig にキーIDだけを書いたリポジトリでは、次を足す：途中で `Password for 'https://…'` と聞かれたら、管理者から受け取った鍵を入れます。次からは聞かれません。 -->
 
    ```bash
    git clone <リポジトリのURL>
    ```
 
-4. LFSに入れ忘れた大きなファイルを、commitの前に止めるフックを入れます。
+3. LFSに入れ忘れた大きなファイルを、commitの前に止めるフックを入れます。
 
    ```bash
    cp .githooks/pre-commit .git/hooks/pre-commit
@@ -25,6 +24,7 @@
 
 ### 気をつけること
 
+- このリポジトリを公開しない。`.lfsconfig` に、素材の置き場の鍵が入っています。<!-- キーIDだけを書いたときと、GitHub LFS では、後ろの文を消す -->
 - `.lfsconfig` と `.gitattributes` を、相談せずに変えない。
 - 新しい種類の大きなファイルを足すときは、先に `.gitattributes` に足す。
 - ロックは使えません。同じバイナリを同時に変えないように、声をかけてください。<!-- GitHub LFS では消す -->

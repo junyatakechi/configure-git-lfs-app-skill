@@ -2,12 +2,12 @@
 name: configure-git-lfs-cloudflare-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.1.2"
+  skill-version: "0.2.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
-    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.1.1
+    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.2.0
 ---
 
 # 目的
@@ -29,6 +29,8 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 ```
 
    - どちらも JSON を出す。`check_setup.py` は、問題があれば終了コード1を返すが、出力を材料にして続ける。
+
+3. `check_setup.py` の「リポジトリの公開」を材料に、進めてよいかを`J2`に聞く。「確かめられない」なら、公開か非公開かを、先に指示者に聞く。
 
 ### 1-2. 対象を決めて書く
 
@@ -53,16 +55,16 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ### 3-1. 鍵を作って置く
 
-1. リポジトリが公開か非公開かと、`check_setup.py` の出力を材料に、`J2`に聞く。
+1. リポジトリを読める人の範囲と、`check_setup.py` の出力を材料に、鍵の置き方を`J2`に聞く。
 2. 鍵の作成を、指示者に頼む。`J9`に聞いて、権限と対象のバケットを示す。鍵の値ではなく、キーIDだけをチャットで受け取る。
-3. `J2`の答えに合う書き方を`J8`と`J9`に聞き、`C2`の形で `.lfsconfig` を書く。`check_setup.py` をもう一度流し、問題が無いことを確かめる。
+3. `J2`の答えに合う書き方を`J8`と`J9`に聞き、`C2`の形で `.lfsconfig` を書く。鍵を入れるコマンドは、値を埋めて指示者に渡し、終わるまで待つ。`check_setup.py` をもう一度流し、問題が無いことを確かめる。
 
 ## 4. メンバーが、cloneしたあとに、特別な操作なしで素材を使えるようにしたい
 
 ### 4-1. メンバー向けのものを置く
 
 1. `C2`の形で、フックと、README の「Git LFS」の節を置く。
-2. commitとpushをどこまで行うかは、`J4`に聞く。pushでは鍵を聞かれるので、AIエージェントの端末で入力を受け取れなければ、push するコマンドを指示者に渡す。
+2. commitとpushをどこまで行うかは、`J4`に聞く。pushで鍵を聞かれ、AIエージェントの端末で入力を受け取れなければ、push するコマンドを指示者に渡す。出力の見せ方は、`J9`に聞く。
 3. サーバーを替えたときは、`J10`に聞いて、過去の実体もすべて上げる。
 
 ### 4-2. 新しいcloneで確かめる
@@ -82,10 +84,11 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
 | J1 | LFSの実体を、どのサーバーに置くか | `server-choice.md` | 置き場・当てはまった条件・両方の月の費用と差 |
+| J2 | リポジトリの公開範囲でLFSを組み込んでよいか、ストレージの鍵をどこに置くか | `key-placement.md` | 進めてよいか・置き方・指示者に伝えること |
 | J6 | どのファイルをLFSに入れ、どれを残し、どれを外すか | `lfs-target.md` | 拡張子か置き場所ごとの、入れる・残す・外す |
 | J7 | 決めた対象を、`.gitattributes` にどう書くか | `gitattributes.md` | 書く行と、その順 |
 | J8 | プロキシとバケットをどう用意し、URLをどう組み立てるか | `s3-proxy.md` | 実行するコマンドと、組み立てたURL |
-| J9 | 鍵をどの権限で作り、`.lfsconfig` をどう書くか | `credentials.md` | 鍵の権限と、`.lfsconfig` の中身 |
+| J9 | 鍵をどの権限で作り、`.lfsconfig` をどう書くか | `credentials.md` | 鍵の権限と、`.lfsconfig` の中身と、出力の伏せ方 |
 | J10 | すでにある実体を、どう移すか | `migration.md` | 実行する順のコマンドと、気をつけること |
 | J11 | 動いていることをどう確かめ、失敗したら何を疑うか | `verification.md` | 確かめることと、症状ごとの原因の候補 |
 | J12 | 実体の控えをどう取り、容量をどう減らすか | `storage-cleanup.md` | 指示者に伝える控えの取り方 |
@@ -95,7 +98,6 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
-| J2 | ストレージの鍵を、`.lfsconfig` に入れてgitで配るか、キーIDだけを入れて1人ずつ渡すか | [key-placement.md](references/key-placement.md) | 置き方と、指示者に伝えること |
 | J3 | すでにcommitしたバイナリをLFSへ移すとき、過去の履歴まで書き換えるか、これからのcommitだけを変えるか | [history-rewrite.md](references/history-rewrite.md) | 方法と、指示者に聞くこと |
 | J4 | 対象のリポジトリへのcommitとpushを、AIエージェントがどこまで行うか | [commit-push.md](references/commit-push.md) | 行うことと、指示者に確かめること |
 
