@@ -1,13 +1,13 @@
 ---
-name: configure-git-lfs-cloudflare-app-skill
+name: configure-git-lfs-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.3.2"
+  skill-version: "0.4.0"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
   dependencies: >-
-    github:junyatakechi/git-lfs-cloudflare-jayt-core-logic-skill@^0.4.0
+    github:junyatakechi/git-lfs-jayt-core-logic-skill@^0.4.0
 ---
 
 # 目的
@@ -40,12 +40,13 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ## 2. ストレージと帯域のコストを抑えたい
 
-### 2-1. 始めてよいかと、費用を確かめる
+### 2-1. 置き場を決め、費用を確かめる
 
-1. 今使っているLFSサーバーを `check_setup.py` の出力から読み取り、`J1`に聞く。`.lfsconfig` が無いのにLFSの対象のファイルがあれば、GitHub LFS で動いているとみなす。
+1. 今使っているLFSサーバーを `check_setup.py` の出力から読み取り、実体の置き場を`J1`に聞く。`.lfsconfig` が無いのにLFSの対象のファイルがあれば、GitHub LFS で動いているとみなす。
 2. 今の大きさ・人数・毎月の変更の量を、`scan_assets.py` の出力とgitの履歴から見積もり、費用と上限を`J13`に聞く。単価は、その場で公式のページから取る。
+3. `J1`の置き場が、自前のプロキシを通さないもの（GitHub LFS など）なら、2-2と3-1を飛ばす。
 
-### 2-2. サーバーを用意する
+### 2-2. 置き場を用意する
 
 1. すでに別のLFSサーバーで動いていたら、替える前に、`J10`に聞いて過去の実体をすべて取る。
 2. `C1`に従って、プロキシとエンドポイントを確かめる。`.env` にプロキシのホスト名が無ければ、すでに立てたものがあるかを指示者に聞き、あればそのホスト名を、無ければ`J8`に聞いて立てたもののホスト名を、`.env` に足す。作るものがあるのに Cloudflare にログインしていなければ、README の「セットアップ」を案内して待つ。
@@ -74,16 +75,16 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ## 5. 結果を伝える
 
-1. チャットへ、LFSに入れたもの（拡張子と大きさ）・見積もった費用・鍵の置き方・変えたファイルを返す。確かめたことと、確かめていないことを分ける。
+1. チャットへ、LFSに入れたもの（拡張子と大きさ）・選んだ置き場と見積もった費用・鍵の置き方・変えたファイルを返す。確かめたことと、確かめていないことを分ける。
 2. 指示者に残っている作業（鍵をメンバーへ渡す・メンバーにcloneし直してもらう）があれば、添える。控えの取り方は、`J12`に聞く。
 
 # 中核判断の委任表
 
-### `git-lfs-cloudflare-jayt-core-logic-skill`
+### `git-lfs-jayt-core-logic-skill`
 
 | ID | 聞きたい事 | 判断先 | 欲しい答えの形 |
 |---|---|---|---|
-| J1 | R2＋自前のプロキシで構築を始めてよいか、すでに動いているサーバーをどう扱うか | `server-choice.md` | 始めてよいか・当てはまった条件・指示者に伝えること |
+| J1 | LFSの実体をどこに置き、すでに動いているサーバーをどう扱うか | `server-choice.md` | 置き場・始めてよいか・当てはまった条件・指示者に伝えること |
 | J2 | リポジトリの公開範囲でLFSを組み込んでよいか、ストレージの鍵をどこに置くか | `key-placement.md` | 進めてよいか・置き方・指示者に伝えること |
 | J6 | どのファイルをLFSに入れ、どれを残し、どれを外すか | `lfs-target.md` | 拡張子か置き場所ごとの、入れる・残す・外す |
 | J7 | 決めた対象を、`.gitattributes` にどう書くか | `gitattributes.md` | 書く行と、その順 |

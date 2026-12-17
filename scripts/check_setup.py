@@ -11,7 +11,7 @@ Usage:
 出力は JSON で、`設定`（読み取った事実）と `問題`（直すところ）を持つ。問題があれば終了コード1。
   設定  リポジトリの公開（公開／公開されていない／確かめられない）・git-lfs の版・フックの有無・.lfsconfig のURL（鍵は伏せる）・鍵の入り方・access と locksverify・
         手元の設定がURLを上書きしているか
-  問題  動かない設定と、GitHub LFS につながる設定と、公開されているリポジトリ。鍵が .lfsconfig や履歴にあることは、`設定` に出すだけ
+  問題  動かない設定と、公開されているリポジトリ。鍵が .lfsconfig や履歴にあることは、`設定` に出すだけ
 git-lfs が無い、リポジトリでないときは、標準エラーに出して終了コード2。
 """
 import json
@@ -88,28 +88,23 @@ def main():
     facts[".lfsconfig"] = os.path.isfile(path)
     if facts[".lfsconfig"]:
         _, url = run(repo, "config", "-f", path, "lfs.url")
-        if not url:
-            problems.append(".lfsconfig に lfs.url が無い。GitHub LFS につながる")
-        else:
+        if url:
             bare, user, secret = split_url(url)
             facts["lfs.url"] = bare
             facts["鍵の入り方"] = "鍵まで入っている" if secret else "キーIDだけ" if user else "キーIDも鍵も無い"
             _, access = run(repo, "config", "-f", path, f"lfs.{bare}.access")
             facts["access"] = access or None
-            if (urlsplit(bare).hostname or "").endswith("github.com"):
-                problems.append("lfs.url が GitHub LFS を指している")
-            if not secret and access != "basic":
+            github = (urlsplit(bare).hostname or "").endswith("github.com")
+            if not secret and access != "basic" and not github:
                 problems.append(f"`lfs.{bare}.access` が basic でない。鍵を聞かずに、空の鍵でつないで失敗する")
             _, locks = run(repo, "config", "-f", path, "lfs.locksverify")
             facts["locksverify"] = locks or None
-            if locks != "false":
+            if locks != "false" and not github:
                 problems.append("`lfs.locksverify` が false でない。ロックの無いサーバーでは、最初のpushのたびに確かめに行く")
         _, tracked = run(repo, "ls-files", "--", ".lfsconfig")
         facts[".lfsconfigをgitが管理している"] = bool(tracked)
         if not tracked:
             problems.append(".lfsconfig がgitに入っていない。ほかの人の手元では、GitHub LFS につながる")
-    else:
-        problems.append(".lfsconfig が無い。GitHub LFS につながる")
     _, local = run(repo, "config", "--local", "lfs.url")
     facts["手元のlfs.urlで上書きしている"] = bool(local)
 
