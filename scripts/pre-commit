@@ -1,0 +1,27 @@
+#!/bin/bash
+# LFSに入れ忘れた大きなファイルのcommitを止める。対象のリポジトリの .git/hooks/pre-commit に置いて使う。
+# 外に依存しない（git だけ）。空白・日本語を含むパスも扱う。
+
+MAX_MIB=__MAX_MIB__ # LFSの外に置いてよいファイルの上限。写すときに、中核判断の判断定数の値に書き替える
+case "$MAX_MIB" in
+  '' | *[!0-9]*) echo "pre-commit: MAX_MIB を数字に書き替えてから使う" >&2; exit 1 ;;
+esac
+limit=$((MAX_MIB * 1024 * 1024))
+failed=0
+
+while IFS= read -r -d '' file; do
+  size=$(git cat-file -s ":$file" 2>/dev/null) || continue
+  # LFSの対象なら、indexの中身はポインタ（約130バイト）なので、ここを超えない。
+  # 超えるのは、対象でないか、.gitattributes より先に足されて、実体のまま入ったもの。
+  if [ "$size" -gt "$limit" ]; then
+    echo "LFSに入っていない大きなファイル: $file ($((size / 1024 / 1024)) MiB)" >&2
+    failed=1
+  fi
+done < <(git diff --cached --name-only --diff-filter=ACMR -z)
+
+if [ "$failed" -ne 0 ]; then
+  echo "" >&2
+  echo "commitを止めた。.gitattributes に対象を足してから、次を実行して、もう一度commitする。" >&2
+  echo "  git add .gitattributes && git add --renormalize ." >&2
+  exit 1
+fi

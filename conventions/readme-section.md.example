@@ -1,0 +1,38 @@
+## Git LFS
+
+画像・3Dモデル・音声などの大きなバイナリは、Git LFS で管理しています。gitには約130バイトのポインタだけが入り、実体は別のストレージにあります。対象は `.gitattributes` に書いてあります。
+
+### はじめにすること（PCごとに1回）
+
+1. [Git LFS](https://git-lfs.com/) を入れて、次を実行します。
+
+   ```bash
+   git lfs install
+   ```
+
+2. 管理者から、ストレージの鍵を受け取ります。<!-- 鍵を .lfsconfig に入れたリポジトリと、GitHub LFS では、この行と次の「鍵を聞かれます」を消す -->
+3. cloneします。途中で `Password for 'https://…'` と鍵を聞かれます。受け取った鍵を入れると、次からは聞かれません。
+
+   ```bash
+   git clone <リポジトリのURL>
+   ```
+
+4. LFSに入れ忘れた大きなファイルを、commitの前に止めるフックを入れます。
+
+   ```bash
+   cp .githooks/pre-commit .git/hooks/pre-commit
+   ```
+
+### 気をつけること
+
+- `.lfsconfig` と `.gitattributes` を、相談せずに変えない。
+- 新しい種類の大きなファイルを足すときは、先に `.gitattributes` に足す。
+- ロックは使えません。同じバイナリを同時に変えないように、声をかけてください。<!-- GitHub LFS では消す -->
+
+### 困ったとき
+
+ファイルが開けず、中身が `version https://git-lfs.github.com/spec/v1` で始まっていたら、実体がまだ来ていません。
+
+```bash
+git lfs pull
+```
