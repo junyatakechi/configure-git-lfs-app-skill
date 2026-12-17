@@ -2,7 +2,7 @@
 name: configure-git-lfs-cloudflare-app-skill
 description: "文脈: リポジトリのバイナリアセットの管理の構築。種類: アプリケーションスキル。使う場面: 名前で指名されたときだけ使い、会話の内容からは選ばない。"
 metadata:
-  skill-version: "0.3.0"
+  skill-version: "0.3.1"
   design-name: "人の判断を切り出すAgent Skillsの設計"
   design-version: "9.0.0"
   design-url: "https://app.notion.com/p/3eaf2fd6925e8102b86fee3b6b3dd5a3"
@@ -42,7 +42,7 @@ uv run <skill-dir>/scripts/check_setup.py <リポジトリ>
 
 ### 2-1. 始めてよいかと、費用を確かめる
 
-1. 今使っているLFSサーバーを `check_setup.py` の出力から、人数をgitの履歴から読み取り、`J1`に聞く。`.lfsconfig` が無いのにLFSの対象のファイルがあれば、GitHub LFS で動いているとみなす。
+1. 今使っているLFSサーバーを `check_setup.py` の出力から読み取り、`J1`に聞く。`.lfsconfig` が無いのにLFSの対象のファイルがあれば、GitHub LFS で動いているとみなす。
 2. 今の大きさ・人数・毎月の変更の量を、`scan_assets.py` の出力とgitの履歴から見積もり、費用と上限を`J13`に聞く。単価は、その場で公式のページから取る。
 
 ### 2-2. サーバーを用意する
